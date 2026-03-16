@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Kenya Disaster Response System"
+version = "1.0.0"
+id = "artifacts/disaster-response"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 25945
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/disaster-response run dev"
+
+[services.env]
+PORT = "25945"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/disaster-response", "run", "build"]
+publicDir = "artifacts/disaster-response/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

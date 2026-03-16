@@ -1,36 +1,527 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
-  description: API specification
+  version: 1.0.0
+  description: Kenya Disaster Response & Early Warning Decision Support System API
+
 servers:
   - url: /api
-    description: Base API path
-tags:
-  - name: health
-    description: Health operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
-      tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
-          description: Healthy
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /predict:
+    post:
+      operationId: createPrediction
+      summary: Run disaster risk prediction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PredictionRequest"
+      responses:
+        "200":
+          description: Prediction result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PredictionResponse"
+
+  /predictions:
+    get:
+      operationId: listPredictions
+      summary: List recent predictions
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: county
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of predictions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Prediction"
+
+  /report:
+    post:
+      operationId: submitReport
+      summary: Submit an incident report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportRequest"
+      responses:
+        "201":
+          description: Report created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+
+  /reports:
+    get:
+      operationId: listReports
+      summary: List incident reports
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: county
+          in: query
+          schema:
+            type: string
+        - name: hazardType
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Report"
+
+  /alerts:
+    get:
+      operationId: listAlerts
+      summary: Get active alerts
+      parameters:
+        - name: county
+          in: query
+          schema:
+            type: string
+        - name: riskLevel
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of active alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+
+  /alerts/{id}/acknowledge:
+    post:
+      operationId: acknowledgeAlert
+      summary: Acknowledge an alert
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Alert acknowledged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /evacuation-routes:
+    get:
+      operationId: listEvacuationRoutes
+      summary: Get evacuation routes
+      parameters:
+        - name: county
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of evacuation routes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EvacuationRoute"
+
+  /weather:
+    get:
+      operationId: getWeatherData
+      summary: Get weather data for Kenyan regions
+      parameters:
+        - name: county
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Weather data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeatherData"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /high-risk-zones:
+    get:
+      operationId: listHighRiskZones
+      summary: List high-risk zones for the map
+      responses:
+        "200":
+          description: High-risk zones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HighRiskZone"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    PredictionRequest:
+      type: object
+      required: [county, rainfall, temperature, humidity, windSpeed]
+      properties:
+        county:
+          type: string
+        rainfall:
+          type: number
+        temperature:
+          type: number
+        humidity:
+          type: number
+        windSpeed:
+          type: number
+        soilMoisture:
+          type: number
+
+    PredictionResponse:
+      type: object
+      required: [riskLevel, riskScore, disasterType, confidence, recommendations, evacuationRequired]
+      properties:
+        riskLevel:
+          type: string
+          enum: [Low, Medium, High]
+        riskScore:
+          type: number
+        disasterType:
+          type: string
+        confidence:
+          type: number
+        recommendations:
+          type: array
+          items:
+            type: string
+        evacuationRequired:
+          type: boolean
+        prediction:
+          $ref: "#/components/schemas/Prediction"
+
+    Prediction:
+      type: object
+      required: [id, county, riskLevel, riskScore, disasterType, confidence, createdAt]
+      properties:
+        id:
+          type: integer
+        county:
+          type: string
+        riskLevel:
+          type: string
+          enum: [Low, Medium, High]
+        riskScore:
+          type: number
+        disasterType:
+          type: string
+        confidence:
+          type: number
+        rainfall:
+          type: number
+        temperature:
+          type: number
+        humidity:
+          type: number
+        windSpeed:
+          type: number
+        recommendations:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+
+    ReportRequest:
+      type: object
+      required: [hazardType, severity, county, latitude, longitude, description]
+      properties:
+        hazardType:
+          type: string
+          enum: [Flood, Drought, Landslide, Fire, Storm, Earthquake, Other]
+        severity:
+          type: string
+          enum: [Low, Medium, High, Critical]
+        county:
+          type: string
+        subCounty:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        description:
+          type: string
+        reporterName:
+          type: string
+        reporterPhone:
+          type: string
+        affectedPeople:
+          type: integer
+
+    Report:
+      type: object
+      required: [id, hazardType, severity, county, latitude, longitude, description, status, createdAt]
+      properties:
+        id:
+          type: integer
+        hazardType:
+          type: string
+        severity:
+          type: string
+        county:
+          type: string
+        subCounty:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        description:
+          type: string
+        reporterName:
+          type: string
+        reporterPhone:
+          type: string
+        affectedPeople:
+          type: integer
+        status:
+          type: string
+          enum: [Pending, Verified, Resolved]
+        createdAt:
+          type: string
+
+    Alert:
+      type: object
+      required: [id, county, riskLevel, alertType, message, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        county:
+          type: string
+        riskLevel:
+          type: string
+          enum: [Low, Medium, High]
+        alertType:
+          type: string
+        message:
+          type: string
+        recommendedActions:
+          type: array
+          items:
+            type: string
+        emergencyContacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmergencyContact"
+        isActive:
+          type: boolean
+        acknowledged:
+          type: boolean
+        createdAt:
+          type: string
+        expiresAt:
+          type: string
+
+    EmergencyContact:
+      type: object
+      required: [name, phone, role]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+
+    EvacuationRoute:
+      type: object
+      required: [id, county, name, startPoint, endPoint, distance, estimatedTime, safetyLevel]
+      properties:
+        id:
+          type: integer
+        county:
+          type: string
+        name:
+          type: string
+        startPoint:
+          type: string
+        endPoint:
+          type: string
+        startLat:
+          type: number
+        startLng:
+          type: number
+        endLat:
+          type: number
+        endLng:
+          type: number
+        distance:
+          type: number
+        estimatedTime:
+          type: integer
+        safetyLevel:
+          type: string
+          enum: [Safe, Moderate, Risky]
+        description:
+          type: string
+        assemblyPoint:
+          type: string
+
+    WeatherData:
+      type: object
+      required: [county, temperature, humidity, rainfall, windSpeed, condition, updatedAt]
+      properties:
+        county:
+          type: string
+        temperature:
+          type: number
+        humidity:
+          type: number
+        rainfall:
+          type: number
+        windSpeed:
+          type: number
+        condition:
+          type: string
+        forecastRainfall:
+          type: array
+          items:
+            $ref: "#/components/schemas/RainfallForecast"
+        updatedAt:
+          type: string
+
+    RainfallForecast:
+      type: object
+      required: [date, rainfall]
+      properties:
+        date:
+          type: string
+        rainfall:
+          type: number
+
+    DashboardStats:
+      type: object
+      required: [totalAlerts, activeHighRiskZones, totalReports, averageRiskScore, disasterFrequency, countyRiskSummary]
+      properties:
+        totalAlerts:
+          type: integer
+        activeHighRiskZones:
+          type: integer
+        totalReports:
+          type: integer
+        averageRiskScore:
+          type: number
+        disasterFrequency:
+          type: array
+          items:
+            $ref: "#/components/schemas/DisasterFrequency"
+        countyRiskSummary:
+          type: array
+          items:
+            $ref: "#/components/schemas/CountyRiskSummary"
+
+    DisasterFrequency:
+      type: object
+      required: [disasterType, count]
+      properties:
+        disasterType:
+          type: string
+        count:
+          type: integer
+
+    CountyRiskSummary:
+      type: object
+      required: [county, riskLevel, riskScore]
+      properties:
+        county:
+          type: string
+        riskLevel:
+          type: string
+        riskScore:
+          type: number
+
+    HighRiskZone:
+      type: object
+      required: [id, county, name, latitude, longitude, riskLevel, disasterType, radius]
+      properties:
+        id:
+          type: integer
+        county:
+          type: string
+        name:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        riskLevel:
+          type: string
+          enum: [Low, Medium, High]
+        disasterType:
+          type: string
+        radius:
+          type: number
+        affectedPopulation:
+          type: integer

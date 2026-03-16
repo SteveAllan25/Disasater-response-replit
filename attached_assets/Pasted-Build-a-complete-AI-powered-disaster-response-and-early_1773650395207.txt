@@ -1,0 +1,65 @@
+Build a complete AI-powered disaster response and early warning decision support system tailored for Kenyan communities.
+
+System Requirements:
+
+Backend (Python + Flask/Django):
+
+Data ingestion from weather APIs and community incident reports.
+
+Preprocessing module for cleaning and normalizing datasets.
+
+Machine learning prediction module (Random Forest, Gradient Boosting, LSTM).
+
+Decision support module that outputs risk levels (Low, Medium, High), evacuation routes, and emergency contacts.
+
+RESTful API endpoints: /predict, /report, /alerts.
+
+Relational database schema (PostgreSQL/MySQL) with tables for Users, Reports, Predictions, Alerts, EvacuationRoutes.
+
+Frontend (React.js for web, React Native for mobile):
+
+Dashboard with real-time weather indicators, disaster risk predictions (color-coded), and charts (line chart for rainfall, bar chart for disaster frequency).
+
+Interactive Map View with high-risk zones, evacuation routes, and incident pins.
+
+Incident Reporting Form (hazard type, severity, location, image upload).
+
+Alerts & Notifications Panel with recommended actions and emergency contacts.
+
+Decision Support Section with evacuation routes and resource allocation suggestions.
+
+Push notifications for high-risk alerts.
+
+System Diagrams:
+
+Architecture diagram showing modular components (Data Ingestion, Preprocessing, Prediction, Decision Support, API Layer, Database).
+
+Data Flow Diagram (DFD) showing flow from weather APIs + community reports → preprocessing → prediction → alerts → dashboard.
+
+Use Case Diagram with actors (Community User, Disaster Authority).
+
+ERD for database schema.
+
+Development Workflow:
+
+Start with frontend UI design (React components for Dashboard, Map, Reporting Form, Alerts).
+
+Build backend modules step by step (data ingestion → preprocessing → ML prediction → decision support).
+
+Connect frontend to backend via REST APIs.
+
+Implement database schema and integrate with backend.
+
+Add testing (unit tests for ML, integration tests for APIs, usability tests for frontend).
+
+Deploy backend (Heroku/AWS EC2) and frontend (Netlify/Vercel).
+
+Output:
+
+Provide code snippets for backend (Python/Flask/Django) and frontend (React.js/React Native).
+
+Generate system diagrams (architecture, DFD, use case, ERD).
+
+Ensure modular, scalable, and quick-to-develop design.
+
+Optimize for affordability and usability in Kenyan community contexts.
